@@ -1,4 +1,4 @@
-# Published-JRNL
+# Published!
 
 A simple journal parser with a `.jrnl` extension.
 
