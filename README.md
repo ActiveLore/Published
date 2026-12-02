@@ -42,7 +42,7 @@ C = Code
 
 #p Code
 
-#c funcion foo() {
+#c function foo() {
 #c     let bar = 1;
 #c return bar;
 #c }
