@@ -36,7 +36,7 @@ A = Hyperlink
 
 #i photo.jpg | A sunset over the sea
 
-#l hello
+#l hello (ul is added automatically if there are two li's!)
 #l second item
 ```
 
