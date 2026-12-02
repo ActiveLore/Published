@@ -1,5 +1,25 @@
 <?php
 
+function getpublished(): array {
+
+    $files = [];
+    foreach (scandir("published/", SCANDIR_SORT_NONE) as $file) {
+        if ($file[0] === '.') {
+            continue;
+        }
+        if(stristr($file,".jrnl")) {
+        $filePath = "published/" . $file;
+        if (is_file($filePath)) {
+            $files[$file] = '/published/' . str_replace('.jrnl','',filemtime($filePath));
+        }
+        }
+    }
+
+    // Sort newest first (use asort($files) for oldest first)
+    arsort($files);
+    return array_keys($files);
+}
+
 function data($file,$path) {
 
 	if(!$file || !is_string($file) || !$path) {
