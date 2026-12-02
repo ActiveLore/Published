@@ -8,7 +8,7 @@ https://www.example.org/journal/test/
 
 ### The markup is simple
 
-Only these tags are parsed: P,U,B,L,I,S,H,E,D,A
+Only these tags are parsed: P,U,B,L,I,S,H,E,D,A,C
 ```
 P = Paragraph
 U = Ul
@@ -20,6 +20,7 @@ H = Headings from 1 to 6
 E = Emphasized
 D = Date time
 A = Hyperlink
+C = Code
 ```
 ### Example
 
@@ -38,6 +39,14 @@ A = Hyperlink
 
 #l hello (ul is added automatically if there are two li's!)
 #l second item
+
+#p Code
+
+#c funcion foo() {
+#c     let bar = 1;
+#c return bar;
+#c }
+
 ```
 
 `#jrnl` on the first line is required.
