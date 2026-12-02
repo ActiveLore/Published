@@ -131,6 +131,7 @@ function data($file,$path) {
 		case 'e': $markup .= '<p><em>' . $text . "</em></p>\n"; break;
 		case 's': $markup .= '<p><del>' . $text . "</del></p>\n"; break;
 		case 'd': $markup .= '<time datetime="' . $text . '">' . $text . "</time>\n"; break;
+		case 'c': $markup .= '<code>' . $text . "</code>\n"; break;
 	    }
 	}
 
