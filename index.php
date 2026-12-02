@@ -1,4 +1,5 @@
 <?php
+include("core.php");
 $published = getpublished();
 ?>
 <div class="card">
