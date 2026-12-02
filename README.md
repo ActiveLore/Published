@@ -1,6 +1,6 @@
 # Published!
 
-A simple journal parser with a `.jrnl` extension.
+A simple journal parser with a `.jrnl` extension. 
 
 ### Use
 
