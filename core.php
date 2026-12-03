@@ -115,7 +115,7 @@ function data($file,$path) {
 
 	    switch ($tag) {
 		case 'a':
-		    $markup .= '<p><a href="' . safe_url($a) . '" rel="nofollow">' . ($b !== '' ? $b : $a) . "</a></p>\n";
+		    $markup .= '<p><a href="' . safe_url($a) . '" target="_blank">' . ($b !== '' ? $b : $a) . "</a></p>\n";
 		    break;
 		case 'i':
 		    $markup .= '<img src="' . safe_url($a) . '" alt="' . $b . "\">\n";
