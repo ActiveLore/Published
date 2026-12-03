@@ -34,12 +34,12 @@ function data($file,$path) {
 
 	$file = str_replace(['../','./'],['',''],$file);
 
-	if (!preg_match('/^[a-zA-Z0-9\-]+$/D', $file)) {
+	if (!preg_match('/^[:a-zA-Z0-9\-]+$/D', $file)) {
 	 return false;
 	 exit;
 	}
 
-	if (!preg_match('/^[a-zA-Z0-9\-]+$/D', $path)) {
+	if (!preg_match('/^[:a-zA-Z0-9\-]+$/D', $path)) {
 	 return false;
 	 exit;
 	}
@@ -115,7 +115,7 @@ function data($file,$path) {
 
 	    switch ($tag) {
 		case 'a':
-		    $markup .= '<p><a href="' . safe_url($a) . '">' . ($b !== '' ? $b : $a) . "</a></p>\n";
+		    $markup .= '<p><a href="' . safe_url($a) . '" rel="nofollow">' . ($b !== '' ? $b : $a) . "</a></p>\n";
 		    break;
 		case 'i':
 		    $markup .= '<img src="' . safe_url($a) . '" alt="' . $b . "\">\n";
