@@ -26,7 +26,10 @@
 // ---------------------------------------------------------------------------
 
 function safe_url($u) {
-    // no protocol-relative links ("//other-site.com")
+    // Browsers ignore tabs/newlines in URLs and read "\" as "/", so "/\evil.com"
+    // or "/<tab>/evil.com" would become "//evil.com": refuse whitespace, control
+    // characters and backslashes outright, then protocol-relative "//" links.
+    if (preg_match('/[\s\x00-\x1F\x7F\\\\]/u', $u)) return '#';
     if (str_starts_with($u, '//')) return '#';
     return preg_match('~^(https?://|mailto:|/|#)|^[\w./-]+$~i', $u) ? $u : '#';
 }
@@ -55,24 +58,43 @@ function jrnl_image($src, $alt) {
 }
 
 // "2026/12/1" -> <time datetime="2026-12-01">2026/12/1</time>
+// Text that is not a real date is shown as plain text.
 function jrnl_time($text) {
-    $datetime = preg_match('~^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$~', trim($text), $m)
-        ? sprintf('%04d-%02d-%02d', $m[1], $m[2], $m[3])
-        : $text;
-    return '<time datetime="' . $datetime . '">' . $text . '</time>';
+    if (preg_match('~^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$~', trim($text), $m) && checkdate((int)$m[2], (int)$m[3], (int)$m[1])) {
+        return '<time datetime="' . sprintf('%04d-%02d-%02d', $m[1], $m[2], $m[3]) . '">' . $text . '</time>';
+    }
+    return $text;
 }
 
 // Inline tags. $text must already be HTML-escaped.
+// Everything is matched in ONE pass, so HTML produced for one tag is never
+// scanned again: a tag inside another tag's text or alt stays plain text.
 function inline($text) {
-    // 1. bracket form: #b[several words], #a[label](url), #i[alt](src)
-    $text = preg_replace_callback(
-        '/(?<!\S)#([abesid])\[([^\]]*)\](?:\(([^)\s]+)\))?/i',
+    return preg_replace_callback(
+        '/(?<!\S)#([abesid])(?:\[([^\]]*)\](?:\(([^)\s]+)\))?|\s+(\S+))/i',
         function ($m) {
-            $inner = $m[2];
-            $url   = $m[3] ?? '';
-            switch (strtolower($m[1])) {
-                case 'a': return jrnl_link($url !== '' ? $url : $inner, $inner);
-                case 'i': return jrnl_image($url !== '' ? $url : $inner, $url !== '' ? $inner : '');
+            $tag = strtolower($m[1]);
+            if (isset($m[4]) && $m[4] !== '') {
+                // one-word form: #b word, #a url|label, #i src|alt
+                $word = $m[4];
+                [$a, $b] = array_pad(explode('|', $word, 2), 2, '');
+                $inner = $word;
+                $href  = $a;
+                $label = $b !== '' ? $b : $a;
+                $src   = $a;
+                $alt   = $b;
+            } else {
+                // bracket form: #b[several words], #a[label](url), #i[alt](src)
+                $inner = $m[2];
+                $url   = $m[3] ?? '';
+                $href  = $url !== '' ? $url : $inner;
+                $label = $inner;
+                $src   = $url !== '' ? $url : $inner;
+                $alt   = $url !== '' ? $inner : '';
+            }
+            switch ($tag) {
+                case 'a': return jrnl_link($href, $label);
+                case 'i': return jrnl_image($src, $alt);
                 case 'b': return "<strong>$inner</strong>";
                 case 'e': return "<em>$inner</em>";
                 case 's': return "<del>$inner</del>";
@@ -82,25 +104,11 @@ function inline($text) {
         },
         $text
     );
+}
 
-    // 2. one-word form: #b word, #a url|label, #i src|alt
-    return preg_replace_callback(
-        '/(?<!\S)#([abesid])\s+(\S+)/i',
-        function ($m) {
-            $word = $m[2];
-            [$a, $b] = array_pad(explode('|', $word, 2), 2, '');
-            switch (strtolower($m[1])) {
-                case 'a': return jrnl_link($a, $b !== '' ? $b : $a);
-                case 'i': return jrnl_image($a, $b);
-                case 'b': return "<strong>$word</strong>";
-                case 'e': return "<em>$word</em>";
-                case 's': return "<del>$word</del>";
-                case 'd': return jrnl_time($word);
-            }
-            return $m[0];
-        },
-        $text
-    );
+// HTML-escape jrnl text (quotes too, on every PHP version).
+function jrnl_escape($s) {
+    return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
 // Read and validate a .jrnl file. Returns its lines without the header, or false.
@@ -139,13 +147,13 @@ function data($file, $path) {
 
     $flushPara = function () use (&$para, &$markup) {
         if ($para !== null) {
-            $markup .= '<p>' . inline(htmlspecialchars(implode(' ', $para))) . "</p>\n";
+            $markup .= '<p>' . inline(jrnl_escape(implode(' ', $para))) . "</p>\n";
             $para = null;
         }
     };
     $flushCode = function () use (&$cLines, &$markup) {
         if ($cLines !== null) {
-            $markup .= '<pre><code>' . htmlspecialchars(implode("\n", $cLines)) . "</code></pre>\n";
+            $markup .= '<pre><code>' . jrnl_escape(implode("\n", $cLines)) . "</code></pre>\n";
             $cLines = null;
         }
     };
@@ -160,7 +168,7 @@ function data($file, $path) {
         // inside a ``` code block: keep lines exactly as written
         if ($code !== null) {
             if (str_starts_with(trim($line), '```')) {
-                $markup .= '<pre><code>' . htmlspecialchars(implode("\n", $code)) . "</code></pre>\n";
+                $markup .= '<pre><code>' . jrnl_escape(implode("\n", $code)) . "</code></pre>\n";
                 $code = null;
             } else {
                 $code[] = $line;
@@ -209,7 +217,7 @@ function data($file, $path) {
         $flushPara();
         if ($tag !== 'l') $closeList();
 
-        $text = htmlspecialchars($raw);
+        $text = jrnl_escape($raw);
 
         if (isset($headings[$tag])) {
             $markup .= "<$tag>" . inline($text) . "</$tag>\n";
@@ -247,7 +255,7 @@ function data($file, $path) {
     $flushCode();
     $closeList();
     if ($code !== null) {   // unclosed ``` block: show it anyway
-        $markup .= '<pre><code>' . htmlspecialchars(implode("\n", $code)) . "</code></pre>\n";
+        $markup .= '<pre><code>' . jrnl_escape(implode("\n", $code)) . "</code></pre>\n";
     }
     return $markup;
 }
