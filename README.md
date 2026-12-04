@@ -14,7 +14,7 @@ https://www.example.org/journal/blog:test/
 
 Journal files go in `published/`. The list on the home page is sorted newest first by the date written in each file (the `#jrnl` header, or else the first `#d` line), so editing an old entry does not move it to the top.
 
-> NOTE: The colon indicates a sort-able tag, which you could use to sort journals. The files then must be stored as: `blog:test.jrnl`
+> NOTE: The colon indicates a sort-able tag, which you could use to sort journals. The files then must be stored as: `blog:test.jrnl`, which is only possible on `Linux`
 
 ### The markup is simple
 
