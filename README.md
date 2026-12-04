@@ -2,6 +2,8 @@
 
 A simple line-based journal parser for files with a `.jrnl` extension.
 
+Published takes its name from the allowed HTML tags: P,U,B,L,I,S,H,E,D + A,C
+
 ### Platform
 
 Only Linux.
